@@ -1,5 +1,5 @@
 {
-  "name": "dev-toolkit",
+  "name": "dev-tools-kit",
   "version": "1.0.0",
   "description": "One-stop CLI toolkit for developers - JSON formatter, Base64 encoder/decoder, timestamp converter, UUID generator, regex tester",
   "main": "index.js",
