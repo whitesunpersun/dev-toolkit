@@ -1,0 +1,31 @@
+{
+  "name": "dev-toolkit",
+  "version": "1.0.0",
+  "description": "One-stop CLI toolkit for developers - JSON formatter, Base64 encoder/decoder, timestamp converter, UUID generator, regex tester",
+  "main": "index.js",
+  "bin": {
+    "devkit": "./index.js"
+  },
+  "scripts": {
+    "test": "node test.js"
+  },
+  "keywords": [
+    "cli",
+    "developer-tools",
+    "json",
+    "base64",
+    "uuid",
+    "timestamp",
+    "regex",
+    "toolkit"
+  ],
+  "author": "",
+  "license": "MIT",
+  "type": "module",
+  "engines": {
+    "node": ">=18.0.0"
+  },
+  "dependencies": {
+    "commander": "^12.1.0"
+  }
+}
