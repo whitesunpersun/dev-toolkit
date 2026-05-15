@@ -19,7 +19,7 @@
     "regex",
     "toolkit"
   ],
-  "author": "",
+  "author": "whitesun <whitesunpersun@gmail.com>",
   "license": "MIT",
   "type": "module",
   "engines": {

@@ -91,7 +91,7 @@ MIT License - see LICENSE file for details
 
 ## 💖 Sponsors
 
-If you find this tool helpful, consider [sponsoring](https://github.com/sponsors/YOUR_USERNAME)!
+If you find this tool helpful, consider [sponsoring](https://github.com/sponsors/whitesunpersun)!
 
 ---
 
