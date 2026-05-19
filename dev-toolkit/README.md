@@ -2,7 +2,7 @@
 
 > One-stop CLI toolkit for developers - Your daily development companion
 
-[![npm version](https://badge.fury.io/js/dev-tools-kit.svg)](https://www.npmjs.com/package/dev-tools-kit)
+[![npm version](https://badge.fury.io/js/whitesun-dev-toolkit.svg)](https://www.npmjs.com/package/whitesun-dev-toolkit)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
 
 ## ✨ Features
@@ -16,7 +16,7 @@
 ## 📦 Installation
 
 ```bash
-npm install -g dev-tools-kit
+npm install -g whitesun-dev-toolkit
 ```
 
 ## 🚀 Usage
