@@ -4,6 +4,7 @@
 
 [![npm version](https://badge.fury.io/js/whitesun-dev-toolkit.svg)](https://www.npmjs.com/package/whitesun-dev-toolkit)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
+[![GitHub Sponsors](https://img.shields.io/badge/GitHub-Sponsors-ff69b4?logo=github)](https://github.com/sponsors/whitesunpersun)
 
 ## ✨ Features
 
@@ -91,7 +92,17 @@ MIT License - see LICENSE file for details
 
 ## 💖 Sponsors
 
-If you find this tool helpful, consider [sponsoring](https://github.com/sponsors/whitesunpersun)!
+If you find this tool helpful, consider [sponsoring my work](https://github.com/sponsors/whitesunpersun)!
+
+### Sponsorship Tiers
+
+| Tier | Amount | Benefits |
+|------|--------|----------|
+| **Supporter** | $5/month | Your name in the sponsors list |
+| **Sponsor** | $10/month | Priority feature requests |
+| **Premium** | $25/month | Your logo in README |
+
+[❤️ Become a sponsor](https://github.com/sponsors/whitesunpersun)
 
 ---
 
