@@ -1,0 +1,373 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MBTI 十六型人格测试</title>
+<style>
+  :root {
+    --bg: #0f1221;
+    --card: #1a1f36;
+    --card-light: #232a4a;
+    --accent: #7c6cf0;
+    --accent-2: #4ecdc4;
+    --text: #eef0ff;
+    --muted: #9aa0c3;
+    --radius: 18px;
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    font-family: "PingFang SC", "Microsoft YaHei", -apple-system, "Segoe UI", sans-serif;
+    background: radial-gradient(1200px 600px at 20% -10%, #28306033, transparent),
+                radial-gradient(1000px 500px at 110% 20%, #4ecdc422, transparent),
+                var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 24px 16px;
+  }
+  .container { width: 100%; max-width: 640px; }
+  .card {
+    background: var(--card);
+    border: 1px solid #ffffff14;
+    border-radius: var(--radius);
+    padding: 36px 32px;
+    box-shadow: 0 20px 60px #00000055;
+  }
+  h1 { font-size: 26px; margin-bottom: 8px; letter-spacing: 1px; }
+  .subtitle { color: var(--muted); font-size: 14px; line-height: 1.7; margin-bottom: 24px; }
+  .btn {
+    display: inline-block;
+    background: linear-gradient(135deg, var(--accent), #5a8bf0);
+    color: #fff;
+    border: none;
+    border-radius: 12px;
+    padding: 14px 32px;
+    font-size: 16px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: transform .15s, box-shadow .15s;
+  }
+  .btn:hover { transform: translateY(-2px); box-shadow: 0 8px 24px #7c6cf055; }
+  .btn:active { transform: translateY(0); }
+  .btn-ghost {
+    background: transparent;
+    border: 1px solid #ffffff2a;
+    color: var(--muted);
+  }
+  .btn-ghost:hover { box-shadow: none; color: var(--text); }
+
+  /* 进度条 */
+  .progress-wrap { margin-bottom: 24px; }
+  .progress-text { display: flex; justify-content: space-between; font-size: 13px; color: var(--muted); margin-bottom: 8px; }
+  .progress-bar { height: 8px; background: #ffffff12; border-radius: 99px; overflow: hidden; }
+  .progress-fill {
+    height: 100%;
+    background: linear-gradient(90deg, var(--accent), var(--accent-2));
+    border-radius: 99px;
+    transition: width .3s ease;
+  }
+
+  .question { font-size: 19px; line-height: 1.6; margin-bottom: 28px; min-height: 60px; font-weight: 600; }
+  .options { display: flex; flex-direction: column; gap: 12px; }
+  .option {
+    background: var(--card-light);
+    border: 1px solid #ffffff14;
+    border-radius: 14px;
+    padding: 16px 18px;
+    font-size: 15px;
+    line-height: 1.5;
+    cursor: pointer;
+    transition: all .15s;
+    text-align: left;
+    color: var(--text);
+    width: 100%;
+  }
+  .option:hover { border-color: var(--accent); background: #2a325a; transform: translateX(4px); }
+
+  .nav-row { display: flex; justify-content: space-between; margin-top: 24px; }
+
+  /* 结果页 */
+  .result-type {
+    font-size: 56px;
+    font-weight: 800;
+    background: linear-gradient(135deg, var(--accent), var(--accent-2));
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+    letter-spacing: 6px;
+    text-align: center;
+  }
+  .result-name { text-align: center; font-size: 20px; margin: 4px 0 24px; color: var(--accent-2); }
+  .result-desc { color: var(--muted); font-size: 15px; line-height: 1.9; margin-bottom: 24px; }
+  .dim-row { margin-bottom: 18px; }
+  .dim-labels { display: flex; justify-content: space-between; font-size: 13px; margin-bottom: 6px; }
+  .dim-labels .win { color: var(--accent-2); font-weight: 700; }
+  .dim-bar { height: 10px; background: #ffffff12; border-radius: 99px; overflow: hidden; display: flex; }
+  .dim-left { background: linear-gradient(90deg, var(--accent), #5a8bf0); height: 100%; transition: width .6s ease; }
+  .dim-pct { font-size: 12px; color: var(--muted); margin-top: 4px; text-align: center; }
+  .traits { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 24px; justify-content: center; }
+  .trait {
+    background: #7c6cf022;
+    border: 1px solid #7c6cf055;
+    color: #c3bcff;
+    font-size: 13px;
+    padding: 6px 14px;
+    border-radius: 99px;
+  }
+  .center { text-align: center; }
+  .hidden { display: none; }
+  footer { text-align: center; color: #5a5f7e; font-size: 12px; margin-top: 20px; line-height: 1.6; }
+</style>
+</head>
+<body>
+<div class="container">
+  <!-- 开始页 -->
+  <div class="card" id="start-screen">
+    <h1>🧭 MBTI 十六型人格测试</h1>
+    <p class="subtitle">
+      本测试共 28 道题,涵盖四个维度:<br>
+      <b>E/I</b>(外向 / 内向)· <b>S/N</b>(实感 / 直觉)· <b>T/F</b>(思考 / 情感)· <b>J/P</b>(判断 / 知觉)<br><br>
+      请根据第一直觉作答,没有对错之分。大约需要 5 分钟。
+    </p>
+    <div class="center">
+      <button class="btn" onclick="startQuiz()">开始测试</button>
+    </div>
+  </div>
+
+  <!-- 答题页 -->
+  <div class="card hidden" id="quiz-screen">
+    <div class="progress-wrap">
+      <div class="progress-text">
+        <span id="progress-label">第 1 / 28 题</span>
+        <span id="progress-pct">0%</span>
+      </div>
+      <div class="progress-bar"><div class="progress-fill" id="progress-fill" style="width:0%"></div></div>
+    </div>
+    <div class="question" id="question-text"></div>
+    <div class="options">
+      <button class="option" id="option-a" onclick="answer(0)"></button>
+      <button class="option" id="option-b" onclick="answer(1)"></button>
+    </div>
+    <div class="nav-row">
+      <button class="btn btn-ghost" id="back-btn" onclick="goBack()">上一题</button>
+      <span></span>
+    </div>
+  </div>
+
+  <!-- 结果页 -->
+  <div class="card hidden" id="result-screen">
+    <div class="result-type" id="result-type"></div>
+    <div class="result-name" id="result-name"></div>
+    <div class="traits" id="result-traits"></div>
+    <p class="result-desc" id="result-desc"></p>
+    <div id="dims"></div>
+    <div class="center" style="margin-top:28px">
+      <button class="btn" onclick="restart()">重新测试</button>
+    </div>
+  </div>
+
+  <footer>仅供娱乐与自我探索参考,不构成专业心理测评结论。</footer>
+</div>
+
+<script>
+// 每题:text,两个选项,dim 维度,选项 0 计入维度前一个字母,选项 1 计入后一个字母
+const QUESTIONS = [
+  // ========== E / I 外向-内向 ==========
+  { dim: "EI", text: "参加完一场热闹的聚会后,你通常感觉:",
+    a: "精力充沛,意犹未尽,还想续摊", b: "电量耗尽,只想一个人静静地回血" },
+  { dim: "EI", text: "遇到问题时,你更倾向于:",
+    a: "找人聊一聊,边说边理清思路", b: "自己先想清楚,再决定要不要说" },
+  { dim: "EI", text: "在陌生的社交场合,你通常:",
+    a: "主动找人搭话,很快融入人群", b: "待在熟人身边,等别人先开口" },
+  { dim: "EI", text: "理想的周末是:",
+    a: "约上朋友出门,行程排得满满当当", b: "宅在家里看书、追剧或做自己的事" },
+  { dim: "EI", text: "开会讨论时,你更常:",
+    a: "想到什么就说什么,边说边完善想法", b: "先在心里打好草稿,确定后才发言" },
+  { dim: "EI", text: "长时间独处会让你:",
+    a: "感到无聊和孤独,渴望找人说话", b: "感到放松和自在,享受独处时光" },
+  { dim: "EI", text: "认识新朋友时,你更像是:",
+    a: "自来熟,很快就能打成一片", b: "慢热型,需要时间才能熟络起来" },
+
+  // ========== S / N 实感-直觉 ==========
+  { dim: "SN", text: "学习新东西时,你更喜欢:",
+    a: "按部就班,从具体的例子和步骤入手", b: "先搞懂整体概念和原理,细节之后再说" },
+  { dim: "SN", text: "别人向你描述一件事时,你更关注:",
+    a: "具体发生了什么,事实和细节", b: "这件事背后的含义和可能性" },
+  { dim: "SN", text: "你更信任:",
+    a: "亲身经验和已被验证过的方法", b: "灵感、直觉和新颖的点子" },
+  { dim: "SN", text: "读一本书时,你更容易被什么吸引:",
+    a: "生动写实的描写和真实的故事", b: "隐喻、象征和天马行空的想象" },
+  { dim: "SN", text: "做计划时,你更倾向于:",
+    a: "立足当下,解决眼前实际的问题", b: "着眼未来,构想长远的蓝图" },
+  { dim: "SN", text: "你更容易注意到:",
+    a: "房间里具体摆了什么、变了什么", b: "房间给人的整体感觉和氛围" },
+  { dim: "SN", text: "面对一项新任务,你的第一反应是:",
+    a: "有没有现成的流程或先例可以参考?", b: "有没有更有意思的新做法可以尝试?" },
+
+  // ========== T / F 思考-情感 ==========
+  { dim: "TF", text: "做重要决定时,你更看重:",
+    a: "逻辑分析和客观利弊", b: "自己和他人的感受与价值观" },
+  { dim: "TF", text: "朋友向你倾诉烦恼时,你的第一反应是:",
+    a: "帮他分析问题,给出解决方案", b: "先安慰和共情,让他感觉被理解" },
+  { dim: "TF", text: "你更希望别人评价你:",
+    a: "头脑清晰、公正可靠", b: "温暖贴心、善解人意" },
+  { dim: "TF", text: "与人发生分歧时,你倾向于:",
+    a: "就事论事,据理力争", b: "顾及对方情面,寻求和气的解决方式" },
+  { dim: "TF", text: "批评别人的工作时,你会:",
+    a: "直接指出问题,效率优先", b: "斟酌措辞,担心伤害对方" },
+  { dim: "TF", text: "你认为更不可接受的是:",
+    a: "不讲道理", b: "冷漠无情" },
+  { dim: "TF", text: "团队决策出现争议时,你更关注:",
+    a: "哪个方案在事实上更站得住脚", b: "哪个方案能让大家都满意" },
+
+  // ========== J / P 判断-知觉 ==========
+  { dim: "JP", text: "出门旅行前,你通常:",
+    a: "提前做好详细攻略,订好每一站", b: "订个大概方向,走到哪儿玩到哪儿" },
+  { dim: "JP", text: "面对截止日期,你的风格是:",
+    a: "尽早开始,提前完成才安心", b: "临近期限火力全开,效率反而更高" },
+  { dim: "JP", text: "你的桌面和文件通常:",
+    a: "分类清晰,井井有条", b: "看起来有点乱,但自己能找到" },
+  { dim: "JP", text: "计划被突然打乱时,你会:",
+    a: "感到烦躁,希望尽快回到正轨", b: "无所谓,随机应变也挺有趣" },
+  { dim: "JP", text: "你更喜欢的生活状态是:",
+    a: "规律稳定,一切尽在掌控", b: "灵活自由,保留各种可能性" },
+  { dim: "JP", text: "购物时你通常:",
+    a: "列好清单,买完就走", b: "随便逛逛,看到喜欢的就买" },
+  { dim: "JP", text: "对于\"做决定\"这件事,你觉得:",
+    a: "尽快定下来才踏实", b: "能拖就拖,说不定有更好的选择" },
+];
+
+const TYPE_INFO = {
+  INTJ: { name: "建筑师", traits: ["独立", "战略", "高标准", "理性"],
+    desc: "INTJ 是富有想象力的战略家,凡事皆有计划。你擅长洞察事物背后的规律,喜欢独立思考并追求高效。你对自己和他人都有很高的标准,目标一旦确定便坚定执行。注意偶尔放下完美主义,给感性留一点空间。" },
+  INTP: { name: "逻辑学家", traits: ["好奇", "分析", "创新", "客观"],
+    desc: "INTP 是孜孜不倦的思考者,对知识有无穷的渴望。你热衷于拆解复杂问题、构建理论模型,常有与众不同的洞见。你享受思维的自由,不喜欢被规则束缚。注意把想法落地执行,而不是永远停留在脑海里。" },
+  ENTJ: { name: "指挥官", traits: ["果断", "领导力", "高效", "雄心"],
+    desc: "ENTJ 是天生的领导者,意志坚定、精力充沛。你善于制定长远目标并调动资源达成,直面挑战毫不退缩。你的果断和效率令人钦佩,但也要留意倾听他人感受,刚柔并济会让你走得更远。" },
+  ENTP: { name: "辩论家", traits: ["机智", "思辨", "灵活", "创意"],
+    desc: "ENTP 是聪明好奇的思想者,无法抗拒智力上的挑战。你思维敏捷、能言善辩,喜欢打破常规、探索新的可能。你总能看到别人忽略的角度,但要注意坚持把一件事做完,别让热情三分钟降温。" },
+  INFJ: { name: "提倡者", traits: ["理想主义", "洞察", "坚定", "温柔"],
+    desc: "INFJ 是安静而神秘的理想主义者,内心燃烧着改变世界的火焰。你对他人的情绪有敏锐的洞察力,乐于帮助他人成长。你外柔内刚,为信念可以坚持到底。注意照顾好自己,别总把他人的需求放在第一位。" },
+  INFP: { name: "调停者", traits: ["诗意", "善良", "共情", "忠于自我"],
+    desc: "INFP 是温柔的理想主义者,内心世界丰富而深邃。你重视真诚与意义,渴望让世界变得更美好。你富有创造力和共情力,常在文字与艺术中找到共鸣。注意别过度沉浸于幻想,现实中的小步行动同样珍贵。" },
+  ENFJ: { name: "主人公", traits: ["鼓舞人心", "利他", "组织力", "魅力"],
+    desc: "ENFJ 是富有感召力的领导者,天生懂得激励他人。你真诚地关心身边的人,善于发现每个人的潜力并帮助其成长。你在团队中如胶水般凝聚人心。注意设立边界,学会说\"不\",别为了成全他人而耗尽自己。" },
+  ENFP: { name: "竞选者", traits: ["热情", "自由", "想象力", "感染力"],
+    desc: "ENFP 是热情洋溢的自由灵魂,总能发现生活中的闪光点。你好奇心旺盛,善于与人建立真诚的连接,走到哪里都能带去活力。你讨厌一成不变,渴望探索无限可能。注意保持专注,把创意坚持到开花结果。" },
+  ISTJ: { name: "物流师", traits: ["可靠", "务实", "负责", "严谨"],
+    desc: "ISTJ 是脚踏实地的实干家,言出必行、值得信赖。你尊重事实与规则,做事有条不紊,是团队中最让人放心的存在。你用行动而非言语证明自己。注意偶尔拥抱变化,新方法未必是坏事。" },
+  ISFJ: { name: "守卫者", traits: ["尽责", "体贴", "耐心", "守护"],
+    desc: "ISFJ 是温暖的守护者,默默为身边的人付出。你细心周到,总能注意到他人的需要并及时伸出援手。你做事认真负责,重视传统与承诺。注意你的付出也值得被看见,学会表达自己的需求。" },
+  ESTJ: { name: "总经理", traits: ["组织力", "执行力", "直率", "秩序"],
+    desc: "ESTJ 是出色的管理者,擅长把混乱变得井井有条。你意志坚定、注重效率,乐于承担责任并带领大家达成目标。你坚守原则,说到做到。注意倾听不同声音,灵活一些会让你的领导力更上一层楼。" },
+  ESFJ: { name: "执政官", traits: ["热心", "合群", "尽责", "和谐"],
+    desc: "ESFJ 是乐于助人的社交达人,真心关怀身边的每一个人。你重视和谐的人际关系,擅长组织活动、凝聚人心,是群体中受欢迎的核心。注意不必让所有人都满意,你自己的感受同样重要。" },
+  ISTP: { name: "鉴赏家", traits: ["冷静", "动手力", "灵活", "探索"],
+    desc: "ISTP 是大胆而实际的探索者,天生擅长与工具和机械打交道。你冷静理性,遇到突发状况反而更能发挥。你喜欢用双手解决实际问题,讨厌空谈。注意多与人分享你的想法,你的沉默常被误解为冷漠。" },
+  ISFP: { name: "探险家", traits: ["艺术感", "随性", "敏感", "真实"],
+    desc: "ISFP 是灵活随性的艺术家,用自己的方式感受世界之美。你低调温和,却有一颗热爱自由、勇于尝试的心。你活在当下,珍视真实的体验。注意长远规划也有它的价值,偶尔为未来存一点力。" },
+  ESTP: { name: "企业家", traits: ["行动派", "敏锐", "大胆", "现实"],
+    desc: "ESTP 是精力充沛的行动派,哪里有行动哪里就有你。你反应敏捷、敢想敢做,擅长在变化中捕捉机会。你活在当下,享受冒险带来的刺激。注意三思而后行,有些风险值得先掂量掂量。" },
+  ESFP: { name: "表演者", traits: ["活力", "幽默", "大方", "享受当下"],
+    desc: "ESFP 是天生的表演者,走到哪里就把快乐带到哪里。你热情大方、幽默风趣,善于活跃气氛,让身边的人感到轻松愉快。你尽情享受生活的每个瞬间。注意平衡玩乐与责任,快乐才能更长久。" },
+};
+
+const DIM_META = {
+  EI: { left: "E 外向", right: "I 内向" },
+  SN: { left: "S 实感", right: "N 直觉" },
+  TF: { left: "T 思考", right: "F 情感" },
+  JP: { left: "J 判断", right: "P 知觉" },
+};
+
+let current = 0;
+let answers = new Array(QUESTIONS.length).fill(null);
+
+const $ = id => document.getElementById(id);
+
+function startQuiz() {
+  current = 0;
+  answers.fill(null);
+  $("start-screen").classList.add("hidden");
+  $("result-screen").classList.add("hidden");
+  $("quiz-screen").classList.remove("hidden");
+  render();
+}
+
+function render() {
+  const q = QUESTIONS[current];
+  $("question-text").textContent = q.text;
+  $("option-a").textContent = "A. " + q.a;
+  $("option-b").textContent = "B. " + q.b;
+  $("progress-label").textContent = `第 ${current + 1} / ${QUESTIONS.length} 题`;
+  const pct = Math.round(current / QUESTIONS.length * 100);
+  $("progress-pct").textContent = pct + "%";
+  $("progress-fill").style.width = pct + "%";
+  $("back-btn").style.visibility = current === 0 ? "hidden" : "visible";
+}
+
+function answer(choice) {
+  answers[current] = choice;
+  if (current < QUESTIONS.length - 1) {
+    current++;
+    render();
+  } else {
+    showResult();
+  }
+}
+
+function goBack() {
+  if (current > 0) {
+    current--;
+    render();
+  }
+}
+
+function showResult() {
+  const score = { E:0, I:0, S:0, N:0, T:0, F:0, J:0, P:0 };
+  QUESTIONS.forEach((q, i) => {
+    const letter = q.dim[answers[i]]; // 0 → 前一个字母,1 → 后一个字母
+    score[letter]++;
+  });
+
+  const type =
+    (score.E >= score.I ? "E" : "I") +
+    (score.S >= score.N ? "S" : "N") +
+    (score.T >= score.F ? "T" : "F") +
+    (score.J >= score.P ? "J" : "P");
+
+  const info = TYPE_INFO[type];
+  $("result-type").textContent = type;
+  $("result-name").textContent = info.name;
+  $("result-desc").textContent = info.desc;
+  $("result-traits").innerHTML = info.traits.map(t => `<span class="trait">${t}</span>`).join("");
+
+  const dimsEl = $("dims");
+  dimsEl.innerHTML = "";
+  for (const dim of ["EI", "SN", "TF", "JP"]) {
+    const [l, r] = dim.split("");
+    const total = score[l] + score[r];
+    const leftPct = Math.round(score[l] / total * 100);
+    const winLeft = score[l] >= score[r];
+    dimsEl.innerHTML += `
+      <div class="dim-row">
+        <div class="dim-labels">
+          <span class="${winLeft ? "win" : ""}">${DIM_META[dim].left} ${leftPct}%</span>
+          <span class="${winLeft ? "" : "win"}">${100 - leftPct}% ${DIM_META[dim].right}</span>
+        </div>
+        <div class="dim-bar"><div class="dim-left" style="width:${leftPct}%"></div></div>
+      </div>`;
+  }
+
+  $("quiz-screen").classList.add("hidden");
+  $("result-screen").classList.remove("hidden");
+}
+
+function restart() {
+  startQuiz();
+}
+</script>
+</body>
+</html>
